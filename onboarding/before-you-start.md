@@ -46,7 +46,7 @@ preflight it describes.
 - **Approval mode.** Cowork has three: Manual (it asks before actions), Auto (it keeps working, with an automated check on each action) and Skip (nothing checks its actions). Use Auto for playbook sessions if your organisation makes it available. Do not use Skip. The playbook's own gates still stop the agent for you: accepting proposals, publishing the Delivery Hub, and anything reaching the base branch.
 - **What still asks.** Claude always asks before permanently deleting files. For a weekly run, grant delete permission on the folder that holds the delivery repo (session readiness row 5), because git deletes its own lock files there. Keep approval on for connector writes and for publishing a page; read-only connector tools can be set to always allow.
 - **Network.** Cowork follows your organisation's network egress setting (Organization settings, Capabilities, Code execution). The PMO allows GitHub there (`github.com`, `api.github.com`, and `codeload.github.com` if archives are fetched). A change applies to new sessions only.
-- **Scheduled runs.** Scheduled tasks run in the cloud and do not need your computer awake. Whether a scheduled task can reach a folder on your computer: check this in your account. A scheduled playbook run only drafts; it never passes a gate ([Step 7](07-weekly-rhythm.md)).
+- **Scheduled runs.** Scheduled tasks run in the cloud and do not need your computer awake. Whether a scheduled task can reach a folder on your computer: check this in your account. A scheduled playbook run only drafts on its own; it passes a gate only on your yes in its session ([Step 7](07-weekly-rhythm.md), [setting one up](tools/scheduled-weekly-run.md)).
 
 ## 6. When the session cannot push
 
