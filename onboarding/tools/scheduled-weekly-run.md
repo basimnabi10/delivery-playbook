@@ -17,7 +17,7 @@
 Write it in four steps. The drafting step is [the hub update prompt](../../templates/hub-update-prompt.md); the rest wraps it.
 
 1. **Refresh, then wait.** Send the person one command that fetches every clone and fast-forwards the delivery checkout's base branch, then stop until they reply "done" ("skip" ends the run). The agent never fetches, pulls or pushes in the person's checkouts.
-2. **Draft.** Read `weekly-task.md`, then follow the hub update prompt and the runbook. Before drafting, check that last week's branch reached the base branch and that `state.yml` there covers the published page; if not, say so and carry its commits onto this week's branch. Ask every question in one batch, together with any request to show the browser pane.
+2. **Draft.** Read `weekly-task.md`, then follow the hub update prompt and the runbook. Before drafting, check that last week's branch reached the base branch (item 5 of [before a weekly run](../session-readiness.md#before-a-weekly-run)). Ask every question in one batch, together with any request to show the browser pane.
 3. **Review, then wait.** Send the preview and drafts of any other client artefact the week changes, and the review summary. On request, show each proposal with its exact page text.
 4. **On the person's yes.** Accept the approved proposals; read each live artefact, publish the approved build to the same address and record the page version in `state.yml`; commit through `scripts/sync.py`; if the session cannot push, give one command that pushes every branch that needs it; open the pull request; once CI passes and the person approved merging, merge it, check that a build from the merged base branch matches the published page, remove the worktree, and give one command that updates the person's local base branch and deletes the finished branch.
 
@@ -35,7 +35,7 @@ Put these rules in the prompt too:
 - **Long transcripts.** A tool may save a long transcript to a file instead of returning it. Copy that file into the repo; do not retype it.
 - **Rewriting YAML.** Keep each file's line width and its comments, so the diff shows only real changes; edit files with inline comments as text.
 - **Checking the live page.** Rebuild last week's `hub/` files and compare with the live page; they should differ only in the generated date. Then the preview's differences are exactly this week's changes.
-- **Last week never pushed.** If a branch was published from but never pushed, carry its commits onto this week's branch so one pull request brings the base branch level with the page.
+- **Last week never pushed.** A branch the page was published from but that was never pushed leaves the base branch a week behind; item 5 of [before a weekly run](../session-readiness.md#before-a-weekly-run) catches it.
 
 **Done when** the task is in your scheduled tasks, set to require your computer, `weekly-task.md` is merged, and a first scheduled run has reached the review step.
 

@@ -27,5 +27,6 @@ The weekly prompt and the runbook start here. Run these in the delivery checkout
 4. **The worktree.** Make it next to the delivery checkout, in the same parent folder, named after the week, so it opens on the person's machine too:
    `git fetch origin && git worktree add --relative-paths ../<repo>-weekly-<week ending> origin/main`
    `--relative-paths` needs git 2.48 or later (`git --version`). With an older git, run the same command without it, then rewrite the worktree's `.git` file so its `gitdir:` line is relative, for example `gitdir: ../<repo>/.git/worktrees/<repo>-weekly-<week ending>`. If `git worktree list` on the person's machine then marks it prunable, they run `git worktree repair` once in the checkout. The worktree starts on a detached HEAD; `scripts/sync.py` creates the named branch before it commits.
+5. **Last week reached the base branch.** Compare the live page's covered-through date with `covered_through` in `state.yml` on `origin/<base branch>`, and list the local weekly branches whose commits are not on `origin`. If last week's branch was published from but never reached the base branch, say so and carry its commits onto this week's branch, so one pull request brings the base branch level with the page. This item reports and carries on; it does not stop the run.
 
 Back to [how onboarding works](README.md).

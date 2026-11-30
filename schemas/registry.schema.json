@@ -109,6 +109,21 @@
                 },
                 "commercial": {
                   "type": "boolean"
+                },
+                "tab": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "For a spreadsheet copied tab by tab: the tab this entry tags. id is the sheet's file id."
+                },
+                "read": {
+                  "enum": [
+                    "connector",
+                    "api",
+                    "browser",
+                    "manual",
+                    "none"
+                  ],
+                  "description": "Overrides the source's read method for this file or tab. none: never read, such as a credentials tab."
                 }
               },
               "required": [

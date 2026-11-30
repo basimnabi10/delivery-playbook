@@ -16,8 +16,8 @@ publish, merge, send or overwrite anything.
 0. Before you start, do "Before a weekly run" in
    playbook/onboarding/session-readiness.md: install the Python packages,
    check gh (install it from its release with the checksum check), run
-   scripts/selftest.py, and make the worktree it describes. Work in that
-   worktree from here on.
+   scripts/selftest.py, make the worktree it describes, and check that last
+   week's branch reached the base branch. Work in that worktree from here on.
 1. Read state.yml, registry.yml, project.yml, team.yml and project/internal/hub-operations/decisions.md.
    State the playbook version.
 2. Carry over any corrections still pending from the last review. Check

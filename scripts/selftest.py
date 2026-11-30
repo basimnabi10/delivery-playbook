@@ -1035,6 +1035,18 @@ def more(tmp, dest, remote):
     listing({"id": "D1", "status": "bogus"}, {"id": "NOPE", "status": "ok", "path": "d1.md"})
     r = pe("scripts/refresh.py", "--today", "2026-12-07")
     check("an unknown id or status exits 1 and changes nothing", r.returncode == 1 and d1.read_bytes() == before and "nothing was changed" in r.stdout, r.stdout)
+    mdoc = yaml.safe_load((ddir / "index.yml").read_text())
+    mdoc["items"].append({"id": "T1", "title": "Bug sheet, open tab", "visibility": "internal", "source": "drive", "source_id": "f-9",
+                          "source_ref": "tab Open, connector one-tab read", "retrieved": "2026-01-01", "path": "../../../qa/internal/bug-sheet/open.csv"})
+    dump(ddir / "index.yml", mdoc)
+    csv_text = "id,title,status\nB1,Login fails,open\n"
+    put("open.csv", csv_text); listing({"id": "T1", "status": "ok", "path": "open.csv"})
+    r = pe("scripts/refresh.py", "--today", "2026-12-07")
+    tab = dest / "qa/internal/bug-sheet/open.csv"
+    t1 = {i["id"]: i for i in yaml.safe_load((ddir / "index.yml").read_text())["items"]}["T1"]
+    ns = yaml.safe_load((inc / "needs-summary.yml").read_text())["items"]
+    check("a CSV copy is written as fetched, with no front matter and no summary, and its manifest row holds the hash",
+          r.returncode == 0 and tab.read_text() == csv_text and t1["hash"] == sha256_text(csv_text) and t1["retrieved"] == "2026-12-07" and not ns, r.stdout)
 
     reset()
     manifests_for(); listing({"id": "M2", "status": "ok", "path": "m2.md"})
