@@ -17,11 +17,6 @@ Read as search excerpts only:
 - [About repository visibility (GitHub)](https://resources.github.com/learn/pathways/administration-governance/essentials/manage-your-repository-visibility-rules-and-settings): public, internal and private repositories.
 - [Authentication API (Rocket.Chat)](https://developer.rocket.chat/apidocs/authentication-api): personal access tokens and the request headers.
 
-Third-party descriptions, to verify in a real Cowork session (item 1 in [decisions-and-verification.md](decisions-and-verification.md)):
-
-- [Claude Cowork: what it does and where it runs](https://www.eesel.ai/en/blog/claude-code-cowork): connected folder, browser use as a separate capability.
-- [What data can Claude Cowork access](https://aurascape.ai/?p=6406): shell commands in an isolated virtual machine, file access on the device.
-
 Claude documentation checked for [before you start](../onboarding/before-you-start.md) (re-read before rollout):
 
 - [Get started with Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork): desktop app and plans, connected folders only, isolated environment for commands, approval modes (Manual, Auto, Skip), deletion always asks, scheduled tasks run in the cloud.

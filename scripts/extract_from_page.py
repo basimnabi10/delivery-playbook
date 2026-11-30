@@ -38,6 +38,7 @@ def proposal(pid, target, value, version, page_name, confidence="medium"):
 
 
 def version_status(label, pill, current, order):
+    """The fallback for a page whose embedded block has no release status: a guess from the status label's words."""
     p = pill.lower()
     if "next release" in p:
         return "unreleased"
@@ -108,11 +109,18 @@ def main(argv=None):
                               {"milestones": [{k: v for k, v in m.items() if v != ""} for m in block["milestones"]]}, version, page.name))
     current = _page.current_version(tree)
     order = [r["label"] for r in reversed(rels)]          # the page lists releases newest first
+    # the status the build wrote into the embedded block wins; the words on the page are only a fallback for older pages
+    block_status = {}
+    for br in (block or {}).get("releases") or []:
+        if isinstance(br, dict) and br.get("status"):
+            for key in (br.get("id"), br.get("label")):
+                if key:
+                    block_status[str(key)] = br["status"]
     if rels:
         vers = []
         for r in reversed(rels):
             vid = r["label"] or (r["ids"][0] if r["ids"] else "")
-            v = {"id": vid, "label": r["label"] or vid, "title": r["title"], "status": version_status(r["label"], r["status"], current, order),
+            v = {"id": vid, "label": r["label"] or vid, "title": r["title"], "status": block_status.get(r["label"]) or block_status.get(vid) or version_status(r["label"], r["status"], current, order),
                  "page_status": {"label": r["status"]}}
             anchors = [i for i in r["ids"] if i != _page.slug(vid)]
             if anchors:

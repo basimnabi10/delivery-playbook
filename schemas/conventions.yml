@@ -72,7 +72,7 @@ conventions:
       how changes move through it, shown only when written).
     recommended:
       - {id: production, label: Production, order: 1}
-      - {id: staging, label: Staging, order: 2}
+      - {id: staging, label: Staging, order: 2, deploy_note: Merged changes deploy to staging first. Production gets the same build after it has run on staging.}
       - {id: internal-testing, label: Internal testing, order: 3}
       - {id: design-only, label: Design only, order: 4, client_label: Design}
       - {id: project-setup, label: Project setup, order: 5}

@@ -232,6 +232,7 @@ def run_all(tmp):
     check("an unreleased version is never the current one and shows as the next release on staging",
           "Current version</dt><dd>v1.2" in sp and "Next release, on staging" in sp)
     check("page_status overrides the derived label, and a release on staging and production says so", ">Demoed<" in sp and ">Staging and production<" in sp)
+    check("a project on the default environments shows the staging deploy note, as in v1.0", "Merged changes deploy to staging first" in sp)
     check("section_id sets a release's anchor and the generated id stays as an alias",
           '<section class="release" id="first-production-release">' in sp and '<div class="rel-head" id="v1-0">' in sp and 'href="#first-production-release"' in sp)
     s11 = sp[sp.find('<section class="release" id="v1-1">'):]
@@ -387,6 +388,13 @@ def second_shape(tmp):
           not re.search(r"(?i)staging|production|internal testing", text), ", ".join(sorted(set(re.findall(r"(?i)staging|production|internal testing", text)))))
     check("the page uses the project's own environments: chips, the mixed label, the deploy note",
           '>UAT<' in page and '>Prod<' in page and '>Dev<' in page and ">UAT and prod<" in page and "signed off on UAT before it reaches Prod" in page)
+    if page:
+        (tmp / "shape2.html").write_text(page)
+        exs = sh([PY, str(HERE / "extract_from_page.py"), "--page", str(tmp / "shape2.html"), "--out", str(tmp / "inbox-shape2")], cwd=sd)
+        vp = next((yaml.safe_load(f.read_text()) for f in (tmp / "inbox-shape2").glob("*versions*.yml")), {}) if (tmp / "inbox-shape2").exists() else {}
+        st2 = {v["id"]: v["status"] for v in (vp.get("proposal") or {}).get("versions", [])}
+        check("extract_from_page reads each version's status from the embedded block, whatever the environments are called",
+              exs.returncode == 0 and st2 == {"2026.10": "released", "2026.11": "in-progress"}, exs.stdout[-300:] + str(st2))
     cv("set", "releases.status_label", "manual", "--reason", "labels are agreed with the client", "--by", "Dana Ortiz")
     vd = yaml.safe_load((sd / "product/hub/versions.yml").read_text()); vd["versions"][0]["page_status"] = {"label": "Signed off", "tone": "production"}; dump(sd / "product/hub/versions.yml", vd)
     sh([PY, "scripts/build.py"], cwd=sd)
@@ -785,7 +793,17 @@ def more(tmp, dest, remote):
     logf.unlink(); (logf.parent / "playbook-deviations.md").write_text("# Playbook deviations\n")
     v = pe("scripts/validate.py")
     check("an older repo with the free-text deviations file and no log still validates, with a note to migrate",
-          v.returncode == 0 and "replaced by playbook-deviations.yml" in v.stdout, v.stdout[-300:])
+          v.returncode == 0 and "replaced by playbook-deviations.yml" in v.stdout and "migrate-log" in v.stdout, v.stdout[-300:])
+    (logf.parent / "playbook-deviations.md").write_text("# Playbook deviations\n\n| Date | Deviation | Reason |\n| --- | --- | --- |\n"
+        "| 2026-10-01 | Branch naming is the bare topic | the client's repos enforce it |\n| 2026-10-02 | The weekly update runs on Tuesday | the sync moved |\n")
+    mig = tmp / "inbox-migrate"
+    mg = pe("scripts/conventions.py", "migrate-log", "--out", str(mig))
+    mp_ = [yaml.safe_load(f.read_text()) for f in sorted(mig.glob("*.yml"))] if mig.exists() else []
+    check("migrate-log turns each old entry into a proposal, suggests a convention where one matches, and writes nothing to the log",
+          mg.returncode == 0 and len(mp_) == 2 and mp_[0]["proposal"]["convention"] == "git.branch_naming" and mp_[1]["proposal"]["convention"] == ""
+          and all(p["status"] == "proposed" and p["target"].endswith("playbook-deviations.yml") for p in mp_)
+          and not logf.exists() and (logf.parent / "playbook-deviations.md").exists(), mg.stdout[-300:])
+    check("migrate-log refuses to write the same proposals twice", pe("scripts/conventions.py", "migrate-log", "--out", str(mig)).returncode == 1)
     reset()
 
     print("8g. git conventions in the scripts: branch names, task exceptions, cross-function changes, repo names")
@@ -801,6 +819,12 @@ def more(tmp, dest, remote):
     check("working without a pull request needs an active, approved exception", s.returncode == 2 and "not an active exception" in s.stdout and not sh(["git", "branch", "--list", "project/hotfix-copy"], cwd=dest).stdout.strip(), s.stdout[-200:])
     ex = cv("exception", "git.pull_request_required", "--task", "fix a typo on the published page", "--reason", "the client asked for it within the hour", "--by", "Dana Ortiz")
     eid = re.search(r"D-\d+", ex.stdout).group(0) if ex.returncode == 0 else "D-000"
+    s0 = pe("scripts/sync.py", "--function", "project", "--topic", "hotfix-copy", "-m", "Fix a copy", "--exception", eid)
+    check("sync refuses an exception whose record is not on the base branch yet", s0.returncode == 2 and "is not on main yet" in s0.stdout
+          and not sh(["git", "branch", "--list", "project/hotfix-copy"], cwd=dest).stdout.strip(), s0.stdout[-300:])
+    check("close refuses an exception whose record is not on the base branch", cv("close", eid, "--done", "x").returncode == 1)
+    sh(["git", "add", "project/internal/hub-operations/playbook-deviations.yml"], cwd=dest)
+    sh(["git", "commit", "-q", "-m", f"Record exception {eid}"], cwd=dest); sh(["git", "push", "-q", "origin", "main"], cwd=dest)   # stands in for its merged pull request
     s = pe("scripts/sync.py", "--function", "project", "--topic", "hotfix-copy", "-m", "Fix a copy", "--exception", eid)
     logged = yaml.safe_load(sh(["git", "show", "project/hotfix-copy:project/internal/hub-operations/playbook-deviations.yml"], cwd=dest).stdout or "{}")
     entry = next((e for e in (logged or {}).get("entries", []) if e.get("id") == eid), {})
