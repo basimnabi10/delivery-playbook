@@ -77,6 +77,8 @@ One line per path, two spaces per level. A name with a placeholder (`YYYY-MM-DD`
         index.yml                    S2  locations only, no copies: repo, path, branch, what it covers, last checked
       integrations.yml               S2
       roadmap.yml                    S2
+      showcase/                      S2  sales and showcase material about the product (demos, case studies, pitch pages): links only, never copies
+        index.yml                    S2  manifest: one item per link, with what it shows, its visibility and the date it was added
 
   qa/                                S1  owner: qa
     README.md                        S2  what the folder is for

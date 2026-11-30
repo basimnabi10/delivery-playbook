@@ -55,6 +55,7 @@ files:
   - {path: product/internal/architecture/index.yml, schema: manifest, stage: S2}
   - {path: product/internal/integrations.yml, stage: S2}
   - {path: product/internal/roadmap.yml,      stage: S2}
+  - {path: product/internal/showcase/index.yml, schema: manifest, stage: S2}
 
   # qa/  owner: qa
   - {path: qa/README.md,                   kind: text, stage: S2}
@@ -105,6 +106,7 @@ dirs:
   - {path: product/internal/,                         stage: S1}
   - {path: product/internal/requirements/,            stage: S2}
   - {path: product/internal/architecture/,            stage: S2}
+  - {path: product/internal/showcase/,                stage: S2}
 
   # qa/
   - {path: qa/,                                       stage: S1}

@@ -29,7 +29,7 @@ What a result looks like:
 
 Two rules to remember. Connectors and the browser read as you, so the agent sees only what you can see: if you are not in a channel, it cannot read it, and you either join it or mark the source manual. And every later update records which method each fact came from, so execs can tell connector reads from browser reads.
 
-**Permission audit.** For every folder or file the client can open (a shared Drive folder, a tracker, a wiki), the agent lists who can write, who has left the client, and who should read, then writes the exact changes for you to make to `local/permission-audit.md` (gitignored, since it holds email addresses). The Drive connector cannot change access, so you make the changes in Drive. The agent changes nothing for you.
+**Permission audit.** For every folder or file the client can open (a shared Drive folder, a tracker, a wiki), the agent lists who can write, who has left the client, and who should read, and recommends the lowest access each person needs: view or comment for client people, edit only where they work on that material, with the reason recorded. It then writes the exact changes for you to make to `local/permission-audit.md` (gitignored, since it holds email addresses). The Drive connector cannot change access, so you make the changes in Drive. The agent changes nothing for you.
 
 **Done when** every source has a result, every failure has a decision, and every client-shared folder has been audited, with its changes made or deferred for a stated reason.
 
