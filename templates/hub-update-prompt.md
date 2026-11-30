@@ -1,6 +1,6 @@
 # Delivery Hub update prompt
 
-A ready-made set of instructions for the weekly update of one artefact. Fill in the placeholders in angle brackets and paste it into a session at your weekly slot. A scheduled run may use the same text, because it only drafts (see [Step 7](../onboarding/07-weekly-rhythm.md)).
+A ready-made set of instructions for the weekly update of one artefact. Fill in the placeholders in angle brackets and paste it into a session at your weekly slot. A scheduled run uses the same text inside the wrapper described in [the weekly scheduled run](../onboarding/tools/scheduled-weekly-run.md) (see also [Step 7](../onboarding/07-weekly-rhythm.md)).
 
 | Placeholder | What to put |
 | --- | --- |
