@@ -16,7 +16,9 @@ The base branch is --base, else code.merge_branch in registry.yml, else main.
 
 Working without a pull request is not a project setting. It is an exception for one task the person approved:
 record it first with `scripts/conventions.py exception git.pull_request_required --task "..." --reason "..." --by "..."`,
-then run sync with --exception D-nnn. sync pushes the branch, opens no pull request, says so, and adds the commit
+and bring that record into the base branch by its own pull request (sync with a topic such as exception-D-nnn); the
+person's merge of it is the approval on record. Then run sync with --exception D-nnn, which refuses while the entry is
+not on the base branch. sync pushes the branch, opens no pull request, says so, and adds the commit
 to the exception's entry in the deviation log. Bringing the branch into the base branch still needs the person.
 The pull request title is --title, or else the first line of the commit message.
 
@@ -71,6 +73,9 @@ def main(argv=None):
         if not exc or exc.get("kind") != "exception" or exc.get("convention") != "git.pull_request_required" or exc.get("status") != "active":
             print(f"ERROR: {args.exception} is not an active exception for working without a pull request. Record the approved task first "
                   "with scripts/conventions.py exception."); return 2
+        if not _conventions.entry_on_base(root, args.exception, args.base, args.remote):
+            print(f"ERROR: {args.exception} is not on {args.base} yet. Bring the exception's record into {args.base} by its own pull request "
+                  "first (the person's merge is the approval on record), then run this again."); return 2
 
     if git("rev-parse", "--is-inside-work-tree").returncode != 0:
         print("ERROR: not inside a git repo"); return 2

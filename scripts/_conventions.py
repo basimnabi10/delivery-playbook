@@ -2,8 +2,11 @@
 (conventions: in project.yml) and the deviation log (project/internal/hub-operations/playbook-deviations.yml).
 Used by conventions.py, validate.py and the scripts that read a convention."""
 import re
+import subprocess
 
-from _common import load_yaml, schemas_dir
+import yaml
+
+from _common import get_path, load_yaml, schemas_dir
 
 LOG = "project/internal/hub-operations/playbook-deviations.yml"
 
@@ -141,3 +144,21 @@ def write_log(root, entries, today=None):
             "# Written by scripts/conventions.py and scripts/sync.py. Do not edit by hand. See playbook/onboarding/conventions.md.\n")
     p.write_text(head + yaml.safe_dump({"schema": "deviations", "updated": today or date.today().isoformat(), "entries": entries},
                                        sort_keys=False, width=120, allow_unicode=True))
+
+
+def base_branch(root):
+    """The base branch: code.merge_branch in registry.yml, else main."""
+    reg = load_yaml(root / "registry.yml") if (root / "registry.yml").exists() else {}
+    return get_path(reg or {}, "code.merge_branch") or get_path(reg or {}, "code.production_branch") or "main"
+
+
+def entry_on_base(root, entry_id, base, remote="origin"):
+    """True when the deviation log on the base branch (the remote's copy if fetched, else the local one) holds the entry.
+    A task exception is recorded there by its own pull request before the task starts, so the record never depends on
+    the task's branch being merged."""
+    for ref in (f"{remote}/{base}", base):
+        r = subprocess.run(["git", "show", f"{ref}:{LOG}"], cwd=root, capture_output=True, text=True)
+        if r.returncode == 0:
+            doc = yaml.safe_load(r.stdout) or {}
+            return any(e.get("id") == entry_id for e in (doc.get("entries") or []))
+    return False

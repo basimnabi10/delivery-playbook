@@ -1,0 +1,7 @@
+# Sales and showcase material about the product, as links only: never copies, never commercial terms.
+# Each item: id, title, visibility (internal unless the client already has it), source (where the link lives),
+# source_ref (the link), retrieved (the date it was added), gist (what it shows).
+schema: manifest
+kind: showcase
+updated: 0000-00-00
+items: []

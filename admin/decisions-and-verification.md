@@ -32,7 +32,7 @@ Nothing here needs a decision from the PM. The first list records what is decide
 
 | # | Item | Why it matters | How to settle it |
 | --- | --- | --- | --- |
-| 1 | Cowork: `git` and `gh` inside the session | The shell runs in an isolated virtual machine, so a sign-in on your computer may not be visible to it | Verify in a real session. Fallback: the exact terminal command |
+| 1 | Cowork: `git` and `gh` inside the session | The shell runs in an isolated virtual machine, so a sign-in on your computer may not be visible to it | Verify in a real session, against the Cowork pages in [sources](sources.md). Fallback: the exact terminal command |
 | 2 | Codex: git writes and `gh` sign-in | `.git` is read-only inside the workspace by default, so Codex may ask permission for each git write, and `gh` may not see your sign-in | Verify in a real session. Fallback: the exact terminal command |
 | 3 | Codex connectors | The MCP endpoints listed are untested in Codex, and a dedicated plugin may exist for some | Check Plugins first, then test each endpoint in the dry run |
 | 4 | Chrome extension availability | The Codex extension is in the Codex app on macOS and Windows, and one source says EU and UK were excluded at launch. Claude in Chrome needs a paid plan and Chrome itself, and Team or Enterprise plans may need admin enablement | Check per user. Fallback: mark browser-only sources manual |

@@ -13,7 +13,8 @@ it fetched in the incoming folder (default local/incoming/, which is gitignored)
 
   status is ok, failed, deleted or restricted. `manifest` is only needed when an id appears in two manifests.
   An item must already be in a manifest (the agent adds the row first, with no hash). For a document the file is
-  the document's text; this script adds the front matter. For a meeting it is the transcript.
+  the document's text; this script adds the front matter, except to a data copy (.csv, .tsv or .json), which is
+  written exactly as fetched and keeps its provenance in the manifest row only. For a meeting it is the transcript.
 
 What this script does, by status:
   ok          compares the content hash with the manifest's. Same hash: nothing is rewritten. Different or new:
@@ -48,6 +49,8 @@ from datetime import date
 from pathlib import Path
 
 import yaml
+
+DATA_SUFFIXES = (".csv", ".tsv", ".json")  # copies kept as plain content: no front matter, no summary
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import find_root, load_yaml, run, sha256_text, split_front_matter  # noqa: E402
@@ -198,7 +201,9 @@ def main(argv=None):
             unchanged.append(label)
             continue
         existing = dest.read_bytes() if dest.exists() else None
-        if kind == "documents":
+        if kind == "documents" and dest.suffix.lower() in DATA_SUFFIXES:
+            text = en["content"]
+        elif kind == "documents":
             old_fm = split_front_matter(existing.decode("utf-8"))[0] or {} if existing else {}
             fm = {"source": item["source"], "source_id": item.get("source_id") or item.get("source_ref") or item["id"],
                   "version": old_fm.get("version", ""), "retrieved": today, "visibility": item["visibility"], "content_hash": new_hash}

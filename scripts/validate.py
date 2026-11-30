@@ -248,7 +248,7 @@ def main(argv=None):
         res.error(where, text)
     legacy = root / "project/internal/hub-operations/playbook-deviations.md"
     if legacy.exists() and not (root / _conventions.LOG).exists():
-        res.note(str(legacy.relative_to(root)), "the free-text deviations file is replaced by playbook-deviations.yml; record each deviation with scripts/conventions.py")
+        res.note(str(legacy.relative_to(root)), "the free-text deviations file is replaced by playbook-deviations.yml; run scripts/conventions.py migrate-log to turn its entries into proposals")
 
     # how the project runs: the Sprints page follows delivery.method, and sprints need their length and start day
     dlv = (data.get("project.yml") or {}).get("delivery") or {}
