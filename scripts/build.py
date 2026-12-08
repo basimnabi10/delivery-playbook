@@ -249,21 +249,120 @@ def build_glance(ctx, rows):
             '<thead><tr><th>Version</th><th>Period</th><th>Release</th><th>Status</th><th class="count">Changes</th></tr></thead>\n<tbody>\n' + body + '\n</tbody>\n</table>\n</div>\n</section>')
 
 
+WEEK_PARTS = (("shipped", "Shipped"), ("decided_in_sync", "Decided in the weekly sync"), ("next", "Next"), ("waiting_on_client", "Waiting on the client"))
+STEP_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="{}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def kickoff_date(ctx):
+    """The project's start: timeline.start in project.yml, else the first phase's start."""
+    starts = sorted(str(p["start"]) for p in ctx["phases"] if p.get("start"))
+    start = get_path(ctx["project"], "timeline.start")
+    return str(start) if start else (starts[0] if starts else None)
+
+
+def week_release(ctx, week_ending, current, newest):
+    """The release a week belongs to: the current release for the newest week, else the last released version whose
+    period started on or before the week's last day. None for a week before the first release."""
+    if newest:
+        return current
+    live = sorted((v for v in ctx["versions"] if v.get("status") not in ("planned", "unreleased") and v.get("period_start")),
+                  key=lambda v: str(v["period_start"]))
+    started = [v for v in live if str(v["period_start"]) <= week_ending]
+    return started[-1] if started else None
+
+
+def week_group(ctx, week_ending, kickoff):
+    """The dropdown group a week sits in: its phase, else Before kick-off, else Other weeks."""
+    for p in ctx["phases"]:
+        if p.get("start") and p.get("end") and str(p["start"]) <= week_ending <= str(p["end"]):
+            return p["name"]
+    if kickoff and week_ending < kickoff:
+        return "Before kick-off"
+    return "Other weeks"
+
+
+def week_prs(ctx, week_ending):
+    """Pull requests merged in the week: the count, 0 for an uncounted week inside the counted range, else None."""
+    counted = {x["week_ending"]: x["merged"] for x in ctx["weekly"].get("weeks", [])}
+    if week_ending in counted:
+        return counted[week_ending]
+    return 0 if counted and min(counted) <= week_ending <= max(counted) else None
+
+
+def week_card(ctx, w, current, newest, kickoff):
+    we = w["week_ending"]
+    rel = week_release(ctx, we, current, newest)
+    prs = week_prs(ctx, we)
+    bits = [f"Week ending {fmt_dy(we)}"]
+    if rel:
+        bits.append(rel["label"])
+    elif kickoff and we < kickoff:
+        bits.append("Before kick-off")
+    if prs is not None:
+        bits.append(plural(prs, "pull request") + " merged")
+    rec = w.get("reconstructed")
+    badge = ' <span class="tag t-note lw-badge">Reconstructed</span>' if rec else ""
+    parts = []
+    for key, title in WEEK_PARTS:
+        items = w.get(key) or []
+        if not items:
+            continue
+        lis = []
+        if key == "decided_in_sync" and any(i.get("meeting") for i in items):
+            title = "Decided in meetings"
+            lis = [(f"<strong>{h(i['meeting'])}:</strong> " if i.get("meeting") else "") + rich(i["text"]) for i in items]
+        else:
+            lis = [rich(i["text"]) for i in items]
+        parts.append(f'<div class="lw-part"><h3>{title}</h3><ul class="highlights">\n' + "\n".join(f"<li>{x}</li>" for x in lis) + "\n</ul></div>")
+    if not parts:
+        parts.append('<p class="lw-empty">Nothing was recorded this week.</p>')
+    note = ""
+    if rec:
+        src = rec.get("from") or "meeting notes, chat and code history"
+        note = f'<p class="lw-note">Put together on {h(fmt_dy(rec["date"]))} from {h(src)}; not published at the time.</p>\n'
+    more = (f'<p class="lw-more"><a href="#{anchor(rel)}">Full {h(rel["label"])} changelog, notes for IT and known limitations</a></p>\n'
+            if rel and rel["id"] in ctx["releases"] else "")
+    heading = "Worked on / merged last week" if newest else f"Worked on / merged, week ending {fmt_dy(we)}"
+    return (f'<div class="lw-card" id="week-{we}" data-heading="{h(heading)}"{"" if newest else " hidden"}>\n'
+            f'<p class="lw-date">{h(" · ".join(bits))}{badge}</p>\n{note}' + "\n".join(parts) + f"\n{more}</div>")
+
+
+def week_option(w, newest):
+    label = f"Week ending {fmt_dy(w['week_ending'])}"
+    if newest:
+        label += " · latest"
+    elif w.get("reconstructed"):
+        label += " · reconstructed"
+    return f'<option value="week-{w["week_ending"]}"{" selected" if newest else ""}>{h(label)}</option>'
+
+
 def build_lastweek(ctx, current):
+    """The last-week section. Every week file is a card, newest first; only the newest shows until the reader picks
+    another week in the switcher. Without scripts, and in print, only the shown week appears."""
     if not ctx["weeks"]:
         return ""
-    w = ctx["weeks"][-1]
-    prs = next((x["merged"] for x in ctx["weekly"].get("weeks", []) if x["week_ending"] == w["week_ending"]), None)
-    bits = [f"Week ending {fmt_dy(w['week_ending'])}"] + ([current["label"]] if current else []) + ([plural(prs, "pull request") + " merged"] if prs is not None else [])
-    lw_date = h(" \u00b7 ".join(bits))
-    parts = []
-    for key, title in (("shipped", "Shipped"), ("decided_in_sync", "Decided in the weekly sync"), ("next", "Next"), ("waiting_on_client", "Waiting on the client")):
-        items = w.get(key) or []
-        if items:
-            parts.append(f'<div class="lw-part"><h3>{title}</h3><ul class="highlights">\n' + "\n".join(f"<li>{rich(i['text'])}</li>" for i in items) + "\n</ul></div>")
-    more = f'<p class="lw-more"><a href="#{anchor(current)}">Full {h(current["label"])} changelog, notes for IT and known limitations</a></p>' if current and current["id"] in ctx["releases"] else ""
-    return ('<section class="lastweek" aria-labelledby="lw-h">\n<h2 class="bullet-h go" id="lw-h">Worked on / merged last week</h2>\n<div class="lw-card">\n'
-            f'<p class="lw-date">{lw_date}</p>\n' + "\n".join(parts) + f"\n{more}\n</div>\n</section>")
+    weeks = list(reversed(ctx["weeks"]))
+    kickoff = kickoff_date(ctx)
+    cards = [week_card(ctx, w, current, i == 0, kickoff) for i, w in enumerate(weeks)]
+    switch = ""
+    if len(weeks) > 1:
+        groups = []
+        for i, w in enumerate(weeks):
+            g = week_group(ctx, w["week_ending"], kickoff)
+            if not groups or groups[-1][0] != g:
+                groups.append((g, []))
+            groups[-1][1].append(week_option(w, i == 0))
+        opts = "\n".join(f'<optgroup label="{h(g)}">' + "".join(o) + "</optgroup>" for g, o in groups)
+        switch = ('<div class="lw-switch" hidden>\n'
+                  f'<button type="button" class="lw-step" data-step="older" aria-label="Previous week" title="Previous week">{STEP_ICON.format("M10 3 5 8l5 5")}</button>\n'
+                  '<label class="sr-only" for="lw-select">Choose a week</label>\n'
+                  f'<select id="lw-select">\n{opts}\n</select>\n'
+                  f'<button type="button" class="lw-step" data-step="newer" aria-label="Next week" title="Next week">{STEP_ICON.format("M6 3l5 5-5 5")}</button>\n'
+                  '<button type="button" class="lw-latest" title="Back to the latest week">Latest</button>\n'
+                  '<span class="sr-only" id="lw-status" aria-live="polite"></span>\n</div>')
+    return ('<section class="lastweek" aria-labelledby="lw-h">\n'
+            f'<div class="lw-head"><h2 class="bullet-h go" id="lw-h">Worked on / merged last week</h2>{switch}</div>\n'
+            + "\n".join(cards) + "\n</section>")
 
 
 def sec_head(num, eyebrow, title, intro, hid):

@@ -1,0 +1,15 @@
+schema: week
+updated: '2026-11-16'
+covered_through: '2026-11-15'
+proposals: []
+week_ending: '2026-02-22'
+reconstructed:
+  date: '2026-11-16'
+  from: the discovery call notes
+decided_in_sync:
+- meeting: Discovery call, 17 Feb
+  text: The first release covers search and document versions; reports follow.
+next:
+- text: The statement of work, then kick-off on 2 March.
+shipped: []
+waiting_on_client: []
