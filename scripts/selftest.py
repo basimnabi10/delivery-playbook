@@ -227,6 +227,19 @@ def run_all(tmp):
     check("the sample has all three pages", all(f'data-page="{x}"' in (tmp / "sample.html").read_text() for x in ("release-notes", "sprints", "hours")))
     sp = (tmp / "sample.html").read_text() if (tmp / "sample.html").exists() else ""
     check("changelog groups use a heading when given, else the area id made readable", "<h3>Set-up and design</h3>" in sp and "<h3>Sharing links</h3>" in sp)
+    lw = sp[sp.find('<section class="lastweek"'):sp.find("</section>", sp.find('<section class="lastweek"'))]
+    check("every week file is a card, newest first, and only the newest is shown",
+          lw.count('class="lw-card"') == 4 and lw.find('id="week-2026-11-15"') < lw.find('id="week-2026-11-08"') < lw.find('id="week-2026-02-22"')
+          and 'id="week-2026-11-15" data-heading="Worked on / merged last week">' in lw and len(re.findall(r'data-heading="[^"]*" hidden>', lw)) == 3, lw[:300])
+    check("the week switcher lists every week by phase, with Before kick-off, and stays hidden until the script shows it",
+          '<div class="lw-switch" hidden>' in lw and lw.count("<option ") == 4 and '<optgroup label="Before kick-off">' in lw
+          and "Week ending 15 Nov 2026 · latest" in lw and "Week ending 8 Nov 2026 · reconstructed" in lw)
+    check("each week names its own release and count, and links to that release",
+          "Week ending 8 Nov 2026 · v1.2 · 7 pull requests merged" in lw and "Week ending 22 Feb 2026 · Before kick-off" in lw)
+    check("a reconstructed week carries the badge and the note; meetings head the decided part; an empty week says so",
+          lw.count("lw-badge") == 3 and "from the discovery call notes; not published at the time." in lw
+          and "<h3>Decided in meetings</h3>" in lw and "<strong>Reports demo, 3 Nov:</strong>" in lw
+          and "<h3>Decided in the weekly sync</h3>" in lw and "Nothing was recorded this week." in lw)
     check("design-only and project-setup changes get their own chips, and the staging label is used for every staging chip",
           ">Design only<" in sp and ">Project setup<" in sp and 'env-stg">Staging only<' in sp and 'env-stg">Staging<' not in sp)
     check("an unreleased version is never the current one and shows as the next release on staging",

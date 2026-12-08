@@ -30,7 +30,7 @@ To see the template without a project: `python3 scripts/build.py --sample --out 
 | Section | Source |
 | --- | --- |
 | Masthead, at a glance, release blocks | `product/hub/versions.yml` and `releases/`, plus `state.yml` and `project.yml` |
-| Last week | the latest file in `project/hub/weeks/` |
+| Last week | every file in `project/hub/weeks/`: the newest is shown, the week switcher shows the rest |
 | What the product does today | `product/hub/capabilities.yml` |
 | Delivery timeline | `project/hub/phases.yml`, `milestones.yml`, `weekly-prs.yml` |
 | Security and data handling | `product/hub/security.yml` |

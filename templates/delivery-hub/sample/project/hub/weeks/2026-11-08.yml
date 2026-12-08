@@ -1,0 +1,18 @@
+schema: week
+updated: '2026-11-16'
+covered_through: '2026-11-15'
+proposals: []
+week_ending: '2026-11-08'
+reconstructed:
+  date: '2026-11-16'
+shipped:
+- text: '**Report filters on staging.** Reports can be filtered by team and by date range.'
+decided_in_sync:
+- meeting: Reports demo, 3 Nov
+  text: Acme chose CSV and PDF as the two export formats.
+- meeting: Weekly sync, 5 Nov
+  text: Sharing links come after exports, in the same phase.
+next:
+- text: Exports, first on staging.
+waiting_on_client:
+- text: Sample reports to test the exports with.

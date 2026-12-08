@@ -34,7 +34,7 @@ One line per path, two spaces per level. A name with a placeholder (`YYYY-MM-DD`
       weekly-prs.yml                 S1  counts, week rule, time zone, script version (written by count_prs.py)
       sprints.yml                    S1  only when the project uses formal sprints: goal, dates, delivered, carried over
       weeks/                         S1  one file per week
-        YYYY-MM-DD.yml               S1  last-week block: shipped, decided in the sync, next, waiting on the client
+        YYYY-MM-DD.yml               S1  last-week block: shipped, decided in the sync, next, waiting on the client; kept, never overwritten
       hours.yml                      S1  only when the Hours page is on; role-level totals, no names or rates
     internal/                        S1  never rendered
       hub-operations/                S1  agents read this first

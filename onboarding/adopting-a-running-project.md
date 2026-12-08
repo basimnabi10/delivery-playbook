@@ -23,6 +23,8 @@ If the baseline is a published Delivery Hub page, the agent parses it into propo
 
 **Fields the page does not show.** Some required values cannot be read from an existing page: the release a capability arrived in, when a security claim was last verified, and the week blocks for past weeks. Mark a value unknown where its schema allows that. Otherwise infer it from the repos, the registry and the meeting summaries, and set `inferred: true` on that item (a capability item, a security card, a milestone or a week block). The flag is never shown on the client page. `validate` lists every file that holds an inferred value, so the reviewer in [Step 6](06-review-and-publish.md) can confirm each one; remove the flag once a value is confirmed.
 
+**Past weeks on the page.** The page keeps every week file and shows earlier weeks through its week switcher, so a running project can add the weeks before it adopted the layout. Put each one together from the meeting summaries of every client-visible meeting held that week, the release changes dated in it, the merged pull requests' descriptions and the client-visible chat digests. Use only what was said or known in that week, not what happened later. Set `reconstructed: {date: <today>}` on each such block: the client sees a Reconstructed badge and a note saying when it was put together. Give each decided item its `meeting` when the week had meetings other than the weekly sync, and leave a week with nothing recorded as a file with empty parts. The weeks go to the person as one proposal, like any other `hub/` change.
+
 The inventory and the decisions go in `project.yml` (fictional example):
 
 ```yaml

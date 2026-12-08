@@ -1,5 +1,5 @@
 /* Delivery Hub client script. Reads the data block embedded in the page (#hub-data) to draw the timeline,
-   and runs the page router, the release filters, the changelog toggles and the copy buttons.
+   and runs the page router, the week switcher, the release filters, the changelog toggles and the copy buttons.
    No network requests. Everything it shows comes from the page itself. */
 (function () {
   'use strict';
@@ -27,8 +27,45 @@
     navLinks.forEach(function (a) {
       if (a.getAttribute('href') === '#' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (ids.indexOf(h) === -1 && h) { var t = document.getElementById(h); if (t) t.scrollIntoView(); }
+    if (ids.indexOf(h) === -1 && h) { var t = document.getElementById(showWeek(h, false) ? 'lw-h' : h); if (t) t.scrollIntoView(); }
     redraw();
+  }
+
+  /* ---------- last-week card: the week switcher (newest first; arrows move one week) ---------- */
+  var lwSel = document.getElementById('lw-select');
+  var lwCards = [].slice.call(document.querySelectorAll('.lastweek .lw-card'));
+  var lwHead = document.getElementById('lw-h');
+  var lwStatus = document.getElementById('lw-status');
+  var lwSteps = [].slice.call(document.querySelectorAll('.lw-step'));
+  function showWeek(id, announce) {
+    var card = null;
+    lwCards.forEach(function (c) { if (c.id === id) card = c; });
+    if (!card) return false;
+    lwCards.forEach(function (c) { c.hidden = c !== card; });
+    if (lwHead) lwHead.textContent = card.getAttribute('data-heading');
+    if (lwSel) {
+      lwSel.value = id;
+      var i = lwSel.selectedIndex, n = lwSel.options.length;
+      lwSteps.forEach(function (b) { b.disabled = b.getAttribute('data-step') === 'older' ? i >= n - 1 : i <= 0; });
+      if (announce && lwStatus && i >= 0) lwStatus.textContent = 'Showing ' + lwSel.options[i].text;
+    }
+    return true;
+  }
+  function pickWeek(id) {
+    if (!showWeek(id, true)) return;
+    try { history.replaceState(null, '', '#' + id); } catch (e) { /* the page may not own its address */ }
+  }
+  if (lwSel && lwCards.length > 1) {
+    var sw = lwSel.parentNode;
+    if (sw) sw.hidden = false;
+    lwSel.addEventListener('change', function () { pickWeek(lwSel.value); });
+    lwSteps.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = lwSel.selectedIndex + (b.getAttribute('data-step') === 'older' ? 1 : -1);
+        if (i >= 0 && i < lwSel.options.length) pickWeek(lwSel.options[i].value);
+      });
+    });
+    showWeek(lwSel.value, false);
   }
 
   /* ---------- changelog toggle and filters ---------- */
