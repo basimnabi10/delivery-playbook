@@ -255,8 +255,9 @@ STEP_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path
 
 def kickoff_date(ctx):
     """The project's start: timeline.start in project.yml, else the first phase's start."""
-    starts = sorted(p["start"] for p in ctx["phases"] if p.get("start"))
-    return get_path(ctx["project"], "timeline.start") or (starts[0] if starts else None)
+    starts = sorted(str(p["start"]) for p in ctx["phases"] if p.get("start"))
+    start = get_path(ctx["project"], "timeline.start")
+    return str(start) if start else (starts[0] if starts else None)
 
 
 def week_release(ctx, week_ending, current, newest):
@@ -265,15 +266,15 @@ def week_release(ctx, week_ending, current, newest):
     if newest:
         return current
     live = sorted((v for v in ctx["versions"] if v.get("status") not in ("planned", "unreleased") and v.get("period_start")),
-                  key=lambda v: v["period_start"])
-    started = [v for v in live if v["period_start"] <= week_ending]
+                  key=lambda v: str(v["period_start"]))
+    started = [v for v in live if str(v["period_start"]) <= week_ending]
     return started[-1] if started else None
 
 
 def week_group(ctx, week_ending, kickoff):
     """The dropdown group a week sits in: its phase, else Before kick-off, else Other weeks."""
     for p in ctx["phases"]:
-        if p.get("start") and p.get("end") and p["start"] <= week_ending <= p["end"]:
+        if p.get("start") and p.get("end") and str(p["start"]) <= week_ending <= str(p["end"]):
             return p["name"]
     if kickoff and week_ending < kickoff:
         return "Before kick-off"
