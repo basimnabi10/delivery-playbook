@@ -232,7 +232,7 @@ def run_all(tmp):
           lw.count('class="lw-card"') == 4 and lw.find('id="week-2026-11-15"') < lw.find('id="week-2026-11-08"') < lw.find('id="week-2026-02-22"')
           and 'id="week-2026-11-15" data-heading="Worked on / merged last week">' in lw and len(re.findall(r'data-heading="[^"]*" hidden>', lw)) == 3, lw[:300])
     check("the week switcher lists every week by phase, with Before kick-off, and stays hidden until the script shows it",
-          '<div class="lw-switch" hidden>' in lw and lw.count("<option ") == 4 and '<optgroup label="Before kick-off">' in lw
+          '<div class="lw-switch" hidden>' in lw and 'class="lw-latest"' in lw and lw.count("<option ") == 4 and '<optgroup label="Before kick-off">' in lw
           and "Week ending 15 Nov 2026 · latest" in lw and "Week ending 8 Nov 2026 · reconstructed" in lw)
     check("each week names its own release and count, and links to that release",
           "Week ending 8 Nov 2026 · v1.2 · 7 pull requests merged" in lw and "Week ending 22 Feb 2026 · Before kick-off" in lw)

@@ -358,6 +358,7 @@ def build_lastweek(ctx, current):
                   '<label class="sr-only" for="lw-select">Choose a week</label>\n'
                   f'<select id="lw-select">\n{opts}\n</select>\n'
                   f'<button type="button" class="lw-step" data-step="newer" aria-label="Next week" title="Next week">{STEP_ICON.format("M6 3l5 5-5 5")}</button>\n'
+                  '<button type="button" class="lw-latest" title="Back to the latest week">Latest</button>\n'
                   '<span class="sr-only" id="lw-status" aria-live="polite"></span>\n</div>')
     return ('<section class="lastweek" aria-labelledby="lw-h">\n'
             f'<div class="lw-head"><h2 class="bullet-h go" id="lw-h">Worked on / merged last week</h2>{switch}</div>\n'

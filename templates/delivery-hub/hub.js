@@ -37,6 +37,7 @@
   var lwHead = document.getElementById('lw-h');
   var lwStatus = document.getElementById('lw-status');
   var lwSteps = [].slice.call(document.querySelectorAll('.lw-step'));
+  var lwLatest = document.querySelector('.lw-latest');
   function showWeek(id, announce) {
     var card = null;
     lwCards.forEach(function (c) { if (c.id === id) card = c; });
@@ -47,6 +48,7 @@
       lwSel.value = id;
       var i = lwSel.selectedIndex, n = lwSel.options.length;
       lwSteps.forEach(function (b) { b.disabled = b.getAttribute('data-step') === 'older' ? i >= n - 1 : i <= 0; });
+      if (lwLatest) lwLatest.disabled = i <= 0;
       if (announce && lwStatus && i >= 0) lwStatus.textContent = 'Showing ' + lwSel.options[i].text;
     }
     return true;
@@ -65,6 +67,7 @@
         if (i >= 0 && i < lwSel.options.length) pickWeek(lwSel.options[i].value);
       });
     });
+    if (lwLatest) lwLatest.addEventListener('click', function () { if (lwSel.options.length) pickWeek(lwSel.options[0].value); });
     showWeek(lwSel.value, false);
   }
 
