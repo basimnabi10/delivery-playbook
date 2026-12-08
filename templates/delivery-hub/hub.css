@@ -128,7 +128,7 @@ h1 .h1-b { color: var(--green); }
 .lw-more { margin: 0; font-size: var(--step--1); }
 .lw-head { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .lw-switch { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.lw-switch select { font: 500 var(--step--1)/1.2 var(--font-mono); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: min(340px, 100%); }
+.lw-switch select { font: 500 var(--step--1)/1.2 var(--font-mono); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: min(380px, 100%); }
 .lw-switch select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .lw-step { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; color: var(--primary); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .lw-step:hover:not(:disabled) { border-color: var(--primary); }
