@@ -40,7 +40,8 @@
             "minLength": 1
           },
           "covered_through_commit": {
-            "type": "string"
+            "type": "string",
+            "description": "The merge branch's head as of the end of the covered-through day. code_state.py rewrites it on every run, so it moves each week with covered_through; it never keeps an earlier run's value."
           },
           "production_commit": {
             "type": "string"

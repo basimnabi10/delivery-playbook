@@ -29,7 +29,7 @@ Put these rules in the prompt too:
 
 ## Pitfalls seen in practice
 
-- **Hidden browser pane.** A hidden pane can render nothing. Ask the person to show it before reading. Where a chat tool's page loads history lazily, the agent may read it through the signed-in page's own client calls, never handling a token, and must withhold any message that matches a credential pattern before reading it.
+- **Hidden browser pane.** A hidden pane can render nothing. Ask the person to show it before reading. Where a chat tool's page loads history lazily, read it as the [chat digests](../repo-layout.md#chat-digests) section says: through the signed-in page's own client calls, with credential-like messages withheld.
 - **Worktree paths.** The session's git may record absolute paths of its own machine; follow item 4 of [before a weekly run](../session-readiness.md#before-a-weekly-run).
 - **Counts on the day of the run.** Pass `--today <week ending>` to `count_prs.py`. Merges later that day count toward the week but appear only in the next run's recount, which changes that week's number.
 - **Long transcripts.** A tool may save a long transcript to a file instead of returning it. Copy that file into the repo; do not retype it.
